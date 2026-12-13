@@ -1,26 +1,22 @@
 # phoeinx-drover
 
-My Windows fork of Phoenix Drover. Voice worked the first time I opened Phoenix, but stopped after I restarted from inside Discord. This fork makes Drover load again after a restart and fixes a crash when joining voice.
-
-— Saeed
+هذي نسختي من Phoenix Drover لويندوز. عدّلتها بعد ما صار الفويس يقطع عندي كل ما أعيد تشغيل Discord من داخل التطبيق. الحين Drover يشتغل مع Phoenix بعد الريستارت.
 
 ## التحميل والتثبيت
 
-1. حمّل ملف `phoeinx-drover-v1.0.1.zip` من قسم **Assets** في [صفحة الإصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.1).
-2. فعّل **Phoenix** من إعدادات Discord، ثم أغلق Discord باختيار **Quit Discord** من أيقونته قرب الساعة.
-3. اضغط بالزر اليمين على الـZIP واختر **استخراج الكل (Extract All)**. من المجلد الناتج شغّل `Install-Integrated.cmd`، وبعد ما يخلص افتح Discord من اختصاره المعتاد.
+1. حمّل ملف `phoeinx-drover-v1.0.1.zip` من **Assets** في [صفحة الإصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.1).
+2. تأكد إن **Phoenix** مفعّل. بعدها اقفل Discord من الأيقونة اللي جنب الساعة باختيار **Quit Discord**.
+3. فك ضغط الملف بـ**استخراج الكل (Extract All)**. افتح المجلد وشغّل `Install-Integrated.cmd`. إذا خلص، افتح Discord من اختصارك المعتاد.
 
-بعد إعادة التشغيل من داخل Discord، انتظر حوالي 10 ثوانٍ قبل دخول الفويس. للإزالة، اقفل Discord بالكامل وشغّل `Uninstall-Integrated.cmd`.
+بعد الريستارت من داخل Discord، عطه حوالي 10 ثواني قبل ما تدخل الفويس. وإذا بغيت تشيل التعديل، اقفل Discord وشغّل `Uninstall-Integrated.cmd` من نفس المجلد.
 
 ## Install
 
-1. Enable Phoenix in Discord settings, then quit Discord from the system tray.
-2. Download `phoeinx-drover-v1.0.1.zip` from the [latest release](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest) and extract the whole ZIP.
-3. Run `Install-Integrated.cmd` from the extracted folder and open your usual Discord shortcut.
+Enable Phoenix, quit Discord from the system tray, and [download the ZIP](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest). Extract it, run `Install-Integrated.cmd`, and open Discord from your usual shortcut. After an in-app restart, wait about 10 seconds before joining voice.
 
-Keep `proxy` empty in `drover.ini` for Direct mode. If you restart from inside Discord, give it a few seconds before joining voice. To roll back, quit Discord and run `Uninstall-Integrated.cmd`. It restores the shortcuts and startup entry saved by the installer.
+Leave `proxy` blank in `drover.ini` for Direct mode. To uninstall, quit Discord and run `Uninstall-Integrated.cmd`.
 
-Tested on Windows 10 x64 with Discord Phoenix 2.0.101321 in Direct mode. Both sides could hear each other after restarting from inside Discord.
+Tested with Discord Phoenix 2.0.101321 on Windows 10 x64 in Direct mode.
 
 [Arabic instructions](README-AR.txt) · [Release notes](RELEASE.md)
 
