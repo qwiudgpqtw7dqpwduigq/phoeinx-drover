@@ -4,6 +4,14 @@ My Windows fork of Phoenix Drover. Voice worked the first time I opened Phoenix,
 
 — Saeed
 
+## التحميل والتثبيت
+
+1. حمّل ملف `phoeinx-drover-v1.0.1.zip` من قسم **Assets** في [صفحة الإصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.1).
+2. فعّل **Phoenix** من إعدادات Discord، ثم أغلق Discord باختيار **Quit Discord** من أيقونته قرب الساعة.
+3. اضغط بالزر اليمين على الـZIP واختر **استخراج الكل (Extract All)**. من المجلد الناتج شغّل `Install-Integrated.cmd`، وبعد ما يخلص افتح Discord من اختصاره المعتاد.
+
+بعد إعادة التشغيل من داخل Discord، انتظر حوالي 10 ثوانٍ قبل دخول الفويس. للإزالة، اقفل Discord بالكامل وشغّل `Uninstall-Integrated.cmd`.
+
 ## Install
 
 1. Enable Phoenix in Discord settings, then quit Discord from the system tray.
