@@ -149,6 +149,23 @@ foreach ($root in $roots) {
     }
 }
 
+# A shortcut without an explicit icon inherits the launcher's red Drover icon.
+# Keep Discord's icon while retaining the original shortcut metadata for uninstall.
+if (-not $DryRun) {
+    foreach ($entry in @($backup.shortcuts)) {
+        if (-not (Test-Path -LiteralPath $entry.path -PathType Leaf)) { continue }
+        $link = $shell.CreateShortcut($entry.path)
+        if ($link.TargetPath -ine $launcher) { continue }
+        if ($link.IconLocation -notmatch '^\s*(,0)?\s*$') { continue }
+        $icon = Join-Path (Split-Path -Parent $entry.target) 'app.ico'
+        if (-not (Test-Path -LiteralPath $icon -PathType Leaf)) { $icon = $entry.target }
+        if (-not (Test-Path -LiteralPath $icon -PathType Leaf)) { continue }
+        $link.IconLocation = "$icon,0"
+        $link.Save()
+        Write-Host "Restored Discord icon for $($entry.path)"
+    }
+}
+
 foreach ($channel in @('Discord', 'DiscordCanary', 'DiscordPTB', 'DiscordDevelopment')) {
     $current = (Get-ItemProperty -LiteralPath $runKey -Name $channel -ErrorAction SilentlyContinue).$channel
     if (-not $current) { continue }

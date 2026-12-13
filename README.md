@@ -4,7 +4,7 @@
 
 ## التحميل والتثبيت
 
-1. حمّل ملف `phoeinx-drover-v1.0.1.zip` من **Assets** في [صفحة الإصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.1).
+1. حمّل ملف `phoeinx-drover-v1.0.2.zip` من **Assets** في [صفحة الإصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.2).
 2. تأكد إن **Phoenix** مفعّل. بعدها اقفل Discord من الأيقونة اللي جنب الساعة باختيار **Quit Discord**.
 3. فك ضغط الملف بـ**استخراج الكل (Extract All)**. افتح المجلد وشغّل `Install-Integrated.cmd`. إذا خلص، افتح Discord من اختصارك المعتاد.
 
