@@ -21,8 +21,77 @@ function RunLauncher(const ProxyUrl, SunbirdOverride, ExeOverride: UnicodeString
   out ErrText: UnicodeString): Integer;
 
 function BuildProxyUrl(const Raw: UnicodeString): UnicodeString;
+procedure WatchPhoenix(const DllPath: UnicodeString);
 
 implementation
+
+const RuntimeSettleMs = 4000;
+
+function LoadSessionPayload(PID: DWORD; const DllPath: UnicodeString;
+  out Err: UnicodeString): Boolean; forward;
+
+procedure WatchPhoenix(const DllPath: UnicodeString);
+var
+  Guard: THandle;
+  Procs: TProcessInfoArray;
+  PID, LastPID: DWORD;
+  RetryAt: QWord;
+  Attempted: Boolean;
+  Err: UnicodeString;
+  I, Attempts: Integer;
+begin
+  Guard := CreateMutexW(nil, True, PW('Local\PhoenixDrover-PersistentWatch'));
+  if Guard = 0 then Exit;
+  try
+    if GetLastError = ERROR_ALREADY_EXISTS then Exit;
+    LogText('persistent Phoenix watcher started');
+    LastPID := 0;
+    RetryAt := 0;
+    Attempted := False;
+    Attempts := 0;
+    while True do
+    begin
+      PID := 0;
+      Procs := EnumProcesses;
+      for I := 0 to High(Procs) do
+        if IsPhoenixRuntimeName(Procs[I].Name) and IsPhoenixPath(Procs[I].Path) then
+        begin
+          PID := Procs[I].PID;
+          Break;
+        end;
+      if PID <> LastPID then
+      begin
+        LastPID := PID;
+        RetryAt := GetTickCount64 + RuntimeSettleMs;
+        Attempted := False;
+        Attempts := 0;
+      end;
+      if (PID <> 0) and (not Attempted) and (GetTickCount64 >= RetryAt) then
+      begin
+        if AlreadyInjected(PID, DLL_FILENAME) then
+          Attempted := True
+        else
+        begin
+          if LoadSessionPayload(PID, DllPath, Err) then
+          begin
+            Attempted := True;
+            LogFmt('persistent watcher loaded Drover in pid %d', [PID])
+          end
+          else
+          begin
+            LogText(Err);
+            Inc(Attempts);
+            Attempted := Attempts >= 3;
+            RetryAt := GetTickCount64 + 5000;
+          end;
+        end;
+      end;
+      Sleep(1000);
+    end;
+  finally
+    CloseHandle(Guard);
+  end;
+end;
 
 type
   TPhoenixProcess = record
@@ -33,7 +102,6 @@ type
 
 const
   RelaunchWindowMs = 30000;
-  RuntimeSettleMs = 4000;
   FileTicksPerSecond = QWord(10000000);
 
 function ProcessIdToSessionId(ProcessId: DWORD; SessionId: PDWORD): BOOL;

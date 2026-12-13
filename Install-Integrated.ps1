@@ -6,6 +6,8 @@ $launcher = Join-Path $installDir 'drover-launcher.exe'
 $backupFile = Join-Path $installDir 'drover-integrated-backup.json'
 $previousDir = Join-Path $installDir 'drover-integrated-previous'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$watchRunName = 'PhoenixDroverWatch'
+$watchRunValue = '"' + $launcher + '" --watch --quiet'
 $assets = @('drover-launcher.exe', 'drover.dll', 'drover-packet.bin')
 
 function Stop-InstalledLauncher {
@@ -46,6 +48,15 @@ if ($Uninstall) {
         if ($current -match [regex]::Escape($launcher)) {
             if ($DryRun) { Write-Host "Would restore startup entry $($backup.run.name)" }
             else { Set-ItemProperty -LiteralPath $runKey -Name $backup.run.name -Value $backup.run.value }
+        }
+    }
+    $watchCurrent = (Get-ItemProperty -LiteralPath $runKey -Name $watchRunName -ErrorAction SilentlyContinue).$watchRunName
+    if ($watchCurrent -eq $watchRunValue) {
+        if ($DryRun) { Write-Host 'Would remove Phoenix watcher startup entry' }
+        elseif ($null -ne $backup.watchRun) {
+            Set-ItemProperty -LiteralPath $runKey -Name $watchRunName -Value $backup.watchRun
+        } else {
+            Remove-ItemProperty -LiteralPath $runKey -Name $watchRunName
         }
     }
     if (-not $DryRun) {
@@ -91,6 +102,10 @@ $backup = if (Test-Path -LiteralPath $backupFile) {
     Get-Content -LiteralPath $backupFile -Raw | ConvertFrom-Json
 } else {
     [pscustomobject]@{ shortcuts = @(); run = $null }
+}
+if ($backup.PSObject.Properties.Name -notcontains 'watchRun') {
+    $existingWatchRun = (Get-ItemProperty -LiteralPath $runKey -Name $watchRunName -ErrorAction SilentlyContinue).$watchRunName
+    $backup | Add-Member -NotePropertyName watchRun -NotePropertyValue $existingWatchRun
 }
 $roots = @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('StartMenu'))
 $shell = New-Object -ComObject WScript.Shell
@@ -180,7 +195,9 @@ foreach ($channel in @('Discord', 'DiscordCanary', 'DiscordPTB', 'DiscordDevelop
 }
 
 if (-not $DryRun) {
+    New-ItemProperty -LiteralPath $runKey -Name $watchRunName -Value $watchRunValue -PropertyType String -Force | Out-Null
     $backup | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $backupFile -Encoding UTF8
+    Start-Process -FilePath $launcher -ArgumentList @('--watch', '--quiet') -WorkingDirectory $installDir -WindowStyle Hidden
 }
 if ($changed -eq 0) { Write-Host 'No integrated Discord shortcuts needed changing.' }
 Write-Host 'Close Discord completely, then open it from its usual shortcut to load Drover.'
