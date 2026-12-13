@@ -22,3 +22,11 @@ installer/lib/
 
 # Logs created while testing
 *.log
+
+# Local build and release files
+/build/
+/build-units/
+/package/
+/release/
+/phoenix-drover-*.zip
+/phoeinx-drover*.zip

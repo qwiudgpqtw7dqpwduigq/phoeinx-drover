@@ -471,13 +471,13 @@ begin
     if Failed(SL.GetPath(@TargetBuf[0], 1024, @FD, SLGP_RAWPATH)) then
       Continue;
     Target := BufferToW(@TargetBuf[0], 1024);
-    { Phoenix shortcuts: Sunbird shortcuts, shortcuts pointing straight at
-      the Phoenix runtime inside the app folder (that is how they look when
-      Sunbird is not involved), plus shortcuts that a previous install of
-      this fork already retargeted into our own folder. }
+    { Integrated Phoenix keeps its normal shortcuts pointed at the channel
+      launcher in the parent Discord folder. Include those too. }
     if not (EqualIW(ExtractFileNameW(Target), 'sunbird.exe') or
             EqualIW(DirOfW(Target), InstallDir) or
-            ((AppDir <> '') and StartsWithIW(Target, AddSlashW(AppDir)))) then
+            ((AppDir <> '') and StartsWithIW(Target, AddSlashW(AppDir))) or
+            ((AppDir <> '') and EqualIW(DirOfW(Target), DirOfW(AppDir)) and
+             IsPhoenixRuntimeName(ExtractFileNameW(Target)))) then
       Continue;
 
     FillChar(ArgsBuf, SizeOf(ArgsBuf), 0);
@@ -545,22 +545,43 @@ end;
 { autostart                                                                 }
 { ------------------------------------------------------------------------- }
 
-function UpdateAutostart(const LauncherPath: UnicodeString;
+function UpdateAutostart(const LauncherPath, AppDir: UnicodeString;
   Backup: TInstallBackup): Boolean;
+const
+  RUN_NAMES: array[0..3] of UnicodeString =
+    ('DiscordDevelopment', 'Discord', 'DiscordCanary', 'DiscordPTB');
 var
-  Current, NewValue: UnicodeString;
+  Current, NewValue, RunName, IntegratedLauncher: UnicodeString;
+  I: Integer;
 begin
   Result := True;
-  if not ReadRunValue('Sunbird', Current) then
+  RunName := '';
+  if ReadRunValue('Sunbird', Current) then
+    RunName := 'Sunbird'
+  else if AppDir <> '' then
+  begin
+    for I := Low(RUN_NAMES) to High(RUN_NAMES) do
+    begin
+      IntegratedLauncher := PathJoinW(DirOfW(AppDir),
+        UnicodeString(PHOENIX_RUNTIME_NAMES[I]));
+      if ReadRunValue(RUN_NAMES[I], Current) and
+         (Pos(LowerW(IntegratedLauncher), LowerW(Current)) > 0) then
+      begin
+        RunName := RUN_NAMES[I];
+        Break;
+      end;
+    end;
+  end;
+  if RunName = '' then
     Exit;
   if not Backup.RunExisted then
   begin
     Backup.RunExisted := True;
-    Backup.RunName := 'Sunbird';
+    Backup.RunName := RunName;
     Backup.RunValue := Current;
   end;
   NewValue := '"' + LauncherPath + '" --quiet';
-  Result := WriteRunValue('Sunbird', NewValue);
+  Result := WriteRunValue(RunName, NewValue);
 end;
 
 procedure RestoreAutostart(Backup: TInstallBackup);
@@ -660,10 +681,10 @@ begin
       ErrText := 'Some shortcuts could not be updated:'#13#10 + Errors;
       Exit;
     end;
-    if not UpdateAutostart(LauncherDst, Backup) then
+    if not UpdateAutostart(LauncherDst, PhoenixInfo.AppDir, Backup) then
     begin
       Backup.Save(BackupPath);
-      ErrText := 'The Sunbird autostart entry could not be updated.';
+      ErrText := 'The Discord autostart entry could not be updated.';
       Exit;
     end;
     Backup.Save(BackupPath);

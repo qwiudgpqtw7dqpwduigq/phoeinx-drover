@@ -24,6 +24,147 @@ function BuildProxyUrl(const Raw: UnicodeString): UnicodeString;
 
 implementation
 
+type
+  TPhoenixProcess = record
+    Handle: THandle;
+    PID: DWORD;
+    ImagePath: UnicodeString;
+  end;
+
+const
+  RelaunchWindowMs = 30000;
+  RuntimeSettleMs = 4000;
+  FileTicksPerSecond = QWord(10000000);
+
+function ProcessIdToSessionId(ProcessId: DWORD; SessionId: PDWORD): BOOL;
+  stdcall; external 'kernel32.dll';
+
+function LoadSessionPayload(PID: DWORD; const DllPath: UnicodeString;
+  out Err: UnicodeString): Boolean;
+var
+  Guard: THandle;
+  WaitResult: DWORD;
+begin
+  Result := False;
+  Err := 'Could not lock the Phoenix session for PID ' + UnicodeString(IntToStr(PID));
+  Guard := CreateMutexW(nil, False, PW('Local\PhoenixDrover-' + UnicodeString(IntToStr(PID))));
+  if Guard = 0 then
+    Exit;
+  try
+    WaitResult := WaitForSingleObject(Guard, 10000);
+    if (WaitResult <> WAIT_OBJECT_0) and (WaitResult <> WAIT_ABANDONED) then
+      Exit;
+    try
+      Result := AlreadyInjected(PID, DLL_FILENAME) or InjectDll(PID, DllPath, Err);
+    finally
+      ReleaseMutex(Guard);
+    end;
+  finally
+    CloseHandle(Guard);
+  end;
+end;
+
+function FileTimeTicks(const Value: TFileTime): QWord;
+begin
+  Result := (QWord(Value.dwHighDateTime) shl 32) or Value.dwLowDateTime;
+end;
+
+function WatchProcess(PID: DWORD; const ImagePath: UnicodeString): TPhoenixProcess;
+begin
+  Result.PID := PID;
+  Result.ImagePath := ImagePath;
+  Result.Handle := OpenProcess(SYNCHRONIZE or PROCESS_QUERY_LIMITED_INFORMATION,
+    False, PID);
+end;
+
+function FindRelaunch(const Original: TPhoenixProcess;
+  const InstallRoot, RuntimeName: UnicodeString; Session: DWORD;
+  ExitTicks: QWord; TimeoutTick: QWord; out Replacement: TPhoenixProcess): Boolean;
+var
+  Latest: TPhoenixInstall;
+  Candidate: TPhoenixProcess;
+  Procs: TProcessInfoArray;
+  CandidatePath, LatestPath: UnicodeString;
+  CandidateSession: DWORD;
+  I: Integer;
+  Created, Exited, KernelTime, UserTime: TFileTime;
+begin
+  Result := False;
+  while GetTickCount64 < TimeoutTick do
+  begin
+    LatestPath := Original.ImagePath;
+    if FindPhoenixInstall(Latest) and EqualIW(DirOfW(Latest.AppDir), InstallRoot)
+      and EqualIW(Latest.Runtime, RuntimeName) then
+      LatestPath := PathJoinW(Latest.AppDir, Latest.Runtime);
+
+    Procs := EnumProcesses;
+    for I := 0 to High(Procs) do
+    begin
+      CandidatePath := Procs[I].Path;
+      if (Procs[I].PID = Original.PID) or not EqualIW(Procs[I].Name, RuntimeName)
+        or not (EqualIW(CandidatePath, Original.ImagePath) or
+          EqualIW(CandidatePath, LatestPath)) then
+        Continue;
+      if not ProcessIdToSessionId(Procs[I].PID, @CandidateSession) or
+        (CandidateSession <> Session) then
+        Continue;
+
+      Candidate := WatchProcess(Procs[I].PID, CandidatePath);
+      if Candidate.Handle = 0 then
+        Continue;
+      if GetProcessTimes(Candidate.Handle, @Created, @Exited, @KernelTime, @UserTime)
+        and (FileTimeTicks(Created) + 5 * FileTicksPerSecond >= ExitTicks)
+        and (WaitForSingleObject(Candidate.Handle, RuntimeSettleMs) = WAIT_TIMEOUT)
+        and EqualIW(QueryProcessPath(Candidate.PID), Candidate.ImagePath) then
+      begin
+        Replacement := Candidate;
+        Exit(True);
+      end;
+      CloseHandle(Candidate.Handle);
+    end;
+    Sleep(500);
+  end;
+end;
+
+procedure FollowIntegratedRelaunch(Current: TPhoenixProcess; const InstallRoot,
+  RuntimeName, DllPath: UnicodeString);
+var
+  Replacement: TPhoenixProcess;
+  LauncherSession: DWORD;
+  Created, Exited, KernelTime, UserTime: TFileTime;
+  Err: UnicodeString;
+begin
+  if not ProcessIdToSessionId(GetCurrentProcessId, @LauncherSession) then
+  begin
+    CloseHandle(Current.Handle);
+    Exit;
+  end;
+  while Current.Handle <> 0 do
+  begin
+    try
+      if WaitForSingleObject(Current.Handle, INFINITE) <> WAIT_OBJECT_0 then
+        Exit;
+      if not GetProcessTimes(Current.Handle, @Created, @Exited, @KernelTime,
+        @UserTime) then
+        Exit;
+      LogFmt('Phoenix pid %d exited; waiting for its relaunch', [Current.PID]);
+      if not FindRelaunch(Current, InstallRoot, RuntimeName, LauncherSession,
+        FileTimeTicks(Exited), GetTickCount64 + RelaunchWindowMs, Replacement) then
+        Exit;
+    finally
+      CloseHandle(Current.Handle);
+    end;
+    Current := Replacement;
+    if not LoadSessionPayload(Current.PID, DllPath, Err) then
+    begin
+      LogText(Err);
+      CloseHandle(Current.Handle);
+      Exit;
+    end;
+    LogFmt('Phoenix relaunch pid %d loaded Drover', [Current.PID]);
+  end;
+end;
+
 function BuildProxyUrl(const Raw: UnicodeString): UnicodeString;
 var
   V: UnicodeString;
@@ -65,8 +206,9 @@ function RunLauncher(const ProxyUrl, SunbirdOverride, ExeOverride: UnicodeString
 var
   Info: TPhoenixInstall;
   RuntimePath, Proxy, Args, Candidate, TargetExe, WorkDir, Err: UnicodeString;
+  InstallRoot: UnicodeString;
   ExeDir: UnicodeString;
-  UseSunbird: Boolean;
+  UseSunbird, FollowRelaunch: Boolean;
   Procs: TProcessInfoArray;
   Before: TPidArray;
   MediaPids: TPidArray;
@@ -80,6 +222,7 @@ var
   Flags: DWORD;
   Deadline, MediaDeadline: QWord;
   RuntimePID: DWORD;
+  SessionProcess: TPhoenixProcess;
 begin
   ErrText := '';
   if not FindPhoenixInstall(Info) then
@@ -118,16 +261,16 @@ begin
     if not Restart then
     begin
       if Quiet then
+        LogFmt('Phoenix running without payload; restarting to inject', [])
+      else
       begin
-        LogFmt('Phoenix already running without the payload; use --restart', []);
-        Exit(0);
+        Answer := MessageBoxW(0,
+          PW('Discord Phoenix is already running.'#13#10#13#10 +
+             'Restart it to apply the proxy and voice settings?'),
+          PW('Phoenix Drover'), MB_YESNO or MB_ICONQUESTION);
+        if Answer <> IDYES then
+          Exit(0);
       end;
-      Answer := MessageBoxW(0,
-        PW('Discord Phoenix is already running.'#13#10#13#10 +
-           'Restart it to apply the proxy and voice settings?'),
-        PW('Phoenix Drover'), MB_YESNO or MB_ICONQUESTION);
-      if Answer <> IDYES then
-        Exit(0);
     end;
     TerminatePhoenix(Info);
     Sleep(700);
@@ -185,6 +328,12 @@ begin
   if NoInject then
     Exit(0);
 
+  InstallRoot := DirOfW(Info.AppDir);
+  FollowRelaunch := (Proxy = '') and (ExeOverride = '') and (SunbirdOverride = '') and
+    StartsWithIW(Info.AppDir, AddSlashW(InstallRoot) + 'phoenix-') and
+    EqualIW(DirOfW(InstallRoot), GetLocalAppDataW);
+  SessionProcess.Handle := 0;
+
   { With Sunbird, watch for the runtime it spawns; started directly, the
     watch finds the process just spawned.  Either way, injection waits for
     startup to settle (see the runtime branch below), so no Sunbird is
@@ -220,10 +369,12 @@ begin
         end;
         if GetTickCount64 - RuntimeFoundTick >= 4000 then
         begin
-          if InjectDll(Procs[I].PID, PathJoinW(ExeDir, DLL_FILENAME),
+          if LoadSessionPayload(Procs[I].PID, PathJoinW(ExeDir, DLL_FILENAME),
             Err) then
           begin
             RuntimePID := Procs[I].PID;
+            if FollowRelaunch and EqualIW(Procs[I].Path, RuntimePath) then
+              SessionProcess := WatchProcess(RuntimePID, RuntimePath);
             MediaDeadline := GetTickCount64 + 12000;
           end
           else
@@ -272,6 +423,9 @@ begin
     if (RuntimePID <> 0) and (MediaDeadline <> 0) and
        (GetTickCount64 > MediaDeadline) then
       Break;
+    if (SessionProcess.Handle <> 0) and
+      (WaitForSingleObject(SessionProcess.Handle, 0) = WAIT_OBJECT_0) then
+      Break;
     Sleep(50);
   end;
 
@@ -284,6 +438,12 @@ begin
   end;
   if RuntimePID = DWORD(-1) then
     Exit(4);
+  if SessionProcess.Handle <> 0 then
+  begin
+    LogFmt('following integrated Phoenix session pid %d', [RuntimePID]);
+    FollowIntegratedRelaunch(SessionProcess, InstallRoot, Info.Runtime,
+      PathJoinW(ExeDir, DLL_FILENAME));
+  end;
   Result := 0;
 end;
 
