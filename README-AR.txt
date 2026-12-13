@@ -1,17 +1,25 @@
-phoeinx-drover — إصلاح إعادة التشغيل
+phoeinx-drover
 
-عدّلت Phoenix Drover عشان يشتغل مع الفويس بعد ريستارت Discord، أو إذا رجعت Phoenix من الوضع العادي.
+كان الفويس يشتغل عندي في فينكس بس أول ما أحوّل للديس العادي وأرجع ما أسمعهم ولا يسمعوني، عدّلت Drover وجرّبت أحوّل مرة ثانية والحين أسمعهم ويسمعوني حتى بعد الريستارت
 
-التحميل والتثبيت
-1. حمّل phoeinx-drover-v1.0.3.zip من قسم Assets في صفحة الإصدار.
-   https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.3
-2. تأكد إن Phoenix مفعّل. بعدها اقفل Discord من الأيقونة اللي جنب الساعة باختيار Quit Discord.
-3. فك ضغط الملف باختيار استخراج الكل (Extract All). افتح المجلد وشغّل Install-Integrated.cmd.
-4. إذا خلص التثبيت، افتح Discord من اختصارك المعتاد.
+التحميل
+https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.3
 
-خلّ خانة proxy فارغة في drover.ini لاستخدام وضع Direct. بعد الريستارت أو الرجوع إلى Phoenix، عطه حوالي 10 ثواني قبل دخول الفويس.
-المراقبة تشتغل تلقائيًا مع ويندوز. إذا بغيت تشيل التعديل، اقفل Discord وشغّل Uninstall-Integrated.cmd من نفس المجلد.
+- حمّل ملف phoeinx-drover-v1.0.3.zip من Assets
+- تأكد إن Phoenix مفعّل وبعدها اقفل الديس من الأيقونة اللي جنب الساعة واختر Quit Discord
+- من التنزيلات اضغط كلك يمين على الملف واختر استخراج الكل أو Extract All
+- افتح المجلد اللي طلع لك وشغّل Install-Integrated.cmd وبعدها افتح الديس من اختصارك المعتاد
 
-اختبرنا الفويس في الاتجاهين بعد إعادة التشغيل من داخل Discord على Phoenix 2.0.101321 وWindows 10 x64 في وضع Direct.
+إذا رجعت لفينكس أو سويت ريستارت من داخل الديس عطه حوالي 10 ثواني قبل تدخل الفويس
 
-تعديلات هذي النسخة من Saeed. المشروع الأصلي من omaiirr، ومبني على Discord Drover من hdrover. راجع LICENSE.
+أنا جرّبت وضع Direct وخليت خانة proxy فاضية في drover.ini
+
+جرّبت الفويس على Windows 10 x64 مع Phoenix 2.0.101321 بوضع Direct، أما ويندوز 11 وأجهزة ARM للحين ما جرّبتها عليهم والملفات اللي رفعتها مبنية لـ x64 بس
+
+التثبيت يحفظ اختصارات الديس ويخلّيها تفتح Drover ويضيف مراقب يشتغل إذا دخلت حسابك في ويندوز، وإذا فتحت فينكس يحمّل المراقب drover.dll داخل Discord عشان يعدّل طريقة إرسال حزم الصوت
+
+إذا بغيت تشيل التعديل اقفل الديس وشغّل Uninstall-Integrated.cmd من نفس المجلد وبترجع اختصاراتك مثل أول وينشال المراقب
+
+تعديلي مبني على Phoenix Drover من omaiirr وأصل المشروع Discord Drover من hdrover والرخصة موجودة في ملف LICENSE
+
+Saeed

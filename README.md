@@ -1,47 +1,52 @@
 # phoeinx-drover
 
-تعديل من Saeed على Phoenix Drover لمستخدمي Discord Phoenix على ويندوز. يعالج انقطاع الصوت بعد إعادة تشغيل Discord أو الرجوع من الوضع العادي إلى Phoenix.
+كان الفويس يشتغل عندي في فينكس بس أول ما أحوّل للديس العادي وأرجع ما أسمعهم ولا يسمعوني، عدّلت Drover وجرّبت أحوّل مرة ثانية والحين أسمعهم ويسمعوني حتى بعد الريستارت
 
-[الإصدار الحالي وملفاته](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest) · [English](#install) · [الرخصة](LICENSE)
+[تحميل آخر إصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest) | [English](#install)
 
-## هل يناسب جهازي؟
+## كيف أركّبه؟
 
-| النظام | حالة الإصدار 1.0.3 |
-| --- | --- |
-| Windows 10 x64 | جُرّب الصوت في الاتجاهين على Phoenix 2.0.101321 في وضع Direct، بعد إعادة التشغيل وبعد التبديل بين النسختين. |
-| Windows 11 x64 | التوافق غير مؤكّد باختبار صوت على جهاز فعلي. |
-| Windows on ARM | التوافق غير مختبر. |
-| Windows 32-bit | الحزمة مبنية لـ x64 فقط. |
+- حمّل ملف `phoeinx-drover-v1.0.3.zip` من **Assets**
+- تأكد إن Phoenix مفعّل وبعدها اقفل الديس من الأيقونة اللي جنب الساعة واختر **Quit Discord**
+- من التنزيلات اضغط كلك يمين على الملف واختر **استخراج الكل** أو **Extract All**
+- افتح المجلد اللي طلع لك وشغّل `Install-Integrated.cmd` وبعدها افتح الديس من اختصارك المعتاد
 
-## ماذا يغيّر التثبيت؟
+إذا رجعت لفينكس أو سويت ريستارت من داخل الديس عطه حوالي 10 ثواني قبل تدخل الفويس
 
-يوجّه المثبّت اختصارات Discord إلى مشغّل Drover ويضيف مراقبًا يبدأ عند تسجيل دخولك إلى ويندوز. عندما يفتح Phoenix، يحمّل المراقب ملف `drover.dll` داخل عملية Discord لتعديل طريقة إرسال حزم الصوت. يحتفظ المثبّت بنسخة من إعدادات الاختصارات حتى يستعيدها عند الإزالة.
+## على أي ويندوز جرّبته؟
 
-## التحميل والتثبيت
+جرّبت الفويس على Windows 10 x64 مع Phoenix 2.0.101321 بوضع Direct، أما ويندوز 11 وأجهزة ARM للحين ما جرّبتها عليهم والملفات اللي رفعتها مبنية لـ x64 بس
 
-1. حمّل ملف `phoeinx-drover-v1.0.3.zip` من **Assets** في [صفحة الإصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.3).
-2. تأكد إن **Phoenix** مفعّل. بعدها اقفل Discord من الأيقونة اللي جنب الساعة باختيار **Quit Discord**.
-3. من مجلد التنزيلات، اضغط بزر الفأرة الأيمن على ملف ZIP واختر **استخراج الكل (Extract All)**. تقدر تسوي هالخطوة بدون ما تفتح الأرشيف. من المجلد المستخرج، شغّل `Install-Integrated.cmd`، ثم افتح Discord من اختصارك المعتاد.
+## وش يتغيّر عندي؟
 
-بعد الريستارت أو التحويل إلى Phoenix من داخل Discord، عطه حوالي 10 ثواني قبل ما تدخل الفويس. المراقبة تشتغل تلقائيًا مع ويندوز؛ وإذا بغيت تشيل التعديل، اقفل Discord وشغّل `Uninstall-Integrated.cmd` من نفس المجلد.
+التثبيت يحفظ اختصارات الديس ويخلّيها تفتح Drover ويضيف مراقب يشتغل إذا دخلت حسابك في ويندوز، وإذا فتحت فينكس يحمّل المراقب `drover.dll` داخل Discord عشان يعدّل طريقة إرسال حزم الصوت
+
+إذا بغيت تشيل التعديل اقفل الديس وشغّل `Uninstall-Integrated.cmd` من نفس المجلد وبترجع اختصاراتك مثل أول وينشال المراقب
+
+## لو الفويس للحين يقطع
+
+[افتح بلاغ هنا](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/issues) وقل لي متى يقطع معك وهل تسمعهم أو هم يسمعونك، وحط رقم نسخة Phoenix ونسخة ويندوز ونوع النظام اللي عندك من **الإعدادات ← النظام ← حول**
 
 ## Install
 
-Enable Phoenix, quit Discord from the system tray, and [download the ZIP](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest). Extract it, run `Install-Integrated.cmd`, and open Discord from your usual shortcut. After an in-app restart or switching back to Phoenix, wait about 10 seconds before joining voice.
+I tested voice on Windows 10 x64 with Phoenix 2.0.101321 in Direct mode after a restart and after switching back from regular Discord
 
-Leave `proxy` blank in `drover.ini` for Direct mode. The watcher starts with Windows. To remove it and uninstall, quit Discord and run `Uninstall-Integrated.cmd`.
+- Enable Phoenix and quit Discord from the system tray
+- Extract the ZIP from the [release page](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest) and run `Install-Integrated.cmd`
+- Open Discord from your usual shortcut and give it about 10 seconds before joining voice
+- Leave `proxy` blank in `drover.ini` for Direct mode
 
-The installer redirects Discord shortcuts and adds a watcher that runs at sign-in. It loads `drover.dll` into the Phoenix process to change voice packet handling. Two-way audio was tested on Windows 10 x64 with Phoenix 2.0.101321 in Direct mode. Windows 11 x64 and Windows on ARM are unverified. The release contains x64 binaries only.
+The installer redirects your Discord shortcuts and starts a watcher at sign-in to load `drover.dll` into Phoenix for voice packets
 
-## الإبلاغ عن مشكلة
+To remove it and restore your shortcuts, quit Discord and run `Uninstall-Integrated.cmd`
 
-اذكر إصدار Windows ونوع النظام من **الإعدادات ← النظام ← حول**، ورقم إصدار Phoenix، ومتى ينقطع الصوت. حدّد إذا كنت تسمع الطرف الآخر وإذا كان يسمعك. [بلاغات المشروع على GitHub](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/issues)
+I haven’t tested Windows 11 or Windows on ARM yet and this download only includes x64 binaries
 
-[Arabic instructions](README-AR.txt) · [Release notes](RELEASE.md)
+[Arabic instructions](README-AR.txt) | [Release notes](RELEASE.md)
 
 ## Build
 
-Run these commands from the repository root in PowerShell with Free Pascal 3.2.2 and a Windows x64 target.
+From the repository root, run these PowerShell commands with Free Pascal 3.2.2 for Windows x64
 
 ```powershell
 New-Item -ItemType Directory -Path build -Force | Out-Null
@@ -49,8 +54,10 @@ fpc -Px86_64 -Twin64 -Mdelphi -O2 -Xs -FEbuild -FUbuild drover.dpr
 fpc -Px86_64 -Twin64 -Mdelphi -O2 -Xs -FEbuild -FUbuild drover-launcher.dpr
 ```
 
-The ZIP ships the launcher and DLL, the two files in `dist/`, and the installation scripts.
+The ZIP includes the launcher, DLL, both files from `dist/` and the installation scripts
 
-## Credits
+## حقوق المشروع
 
-Fork maintained by Saeed. Based on [Phoenix Drover v1.0.0 by omaiirr](https://github.com/omaiirr/phoenix-drover/releases/tag/v1.0.0), which builds on [Discord Drover by hdrover](https://github.com/hdrover/discord-drover). [MIT License](LICENSE).
+تعديلي مبني على [Phoenix Drover من omaiirr](https://github.com/omaiirr/phoenix-drover/releases/tag/v1.0.0) وأصل المشروع [Discord Drover من hdrover](https://github.com/hdrover/discord-drover) | [MIT License](LICENSE)
+
+Saeed
