@@ -2,6 +2,8 @@
 
 كان الفويس يشتغل عندي في فينكس بس أول ما أحوّل للديس العادي وأرجع ما أسمعهم ولا يسمعوني، عدّلت Drover وجرّبت أحوّل مرة ثانية والحين أسمعهم ويسمعوني حتى بعد الريستارت
 
+**التعديل يشتغل على فينكس بس، إذا حوّلت للديس العادي التعديل ما يشتغل عليه**
+
 [تحميل آخر إصدار](https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest) | [English](#install)
 
 ## كيف أركّبه؟
@@ -15,7 +17,9 @@
 
 ## على أي ويندوز جرّبته؟
 
-جرّبت الفويس على Windows 10 x64 مع Phoenix 2.0.101321 بوضع Direct، أما ويندوز 11 وأجهزة ARM للحين ما جرّبتها عليهم والملفات اللي رفعتها مبنية لـ x64 بس
+جرّبت الفويس على ويندوز 10 x64 مع Phoenix 2.0.101321 بوضع Direct، واشتغل معي الفويس في فينكس على جهاز ويندوز 11 بعد التثبيت
+
+الملفات مبنية لـ x64 وأجهزة ARM للحين ما جرّبتها
 
 ## وش يتغيّر عندي؟
 
@@ -29,6 +33,8 @@
 
 ## Install
 
+This release supports Discord Phoenix only. The voice fix does not apply to regular Discord.
+
 I tested voice on Windows 10 x64 with Phoenix 2.0.101321 in Direct mode after a restart and after switching back from regular Discord
 
 - Enable Phoenix and quit Discord from the system tray
@@ -40,7 +46,7 @@ The installer redirects your Discord shortcuts and starts a watcher at sign-in t
 
 To remove it and restore your shortcuts, quit Discord and run `Uninstall-Integrated.cmd`
 
-I haven’t tested Windows 11 or Windows on ARM yet and this download only includes x64 binaries
+I also got voice working in Phoenix on a Windows 11 PC after installing this release. The download includes x64 binaries and Windows on ARM is untested.
 
 [Arabic instructions](README-AR.txt) | [Release notes](RELEASE.md)
 
