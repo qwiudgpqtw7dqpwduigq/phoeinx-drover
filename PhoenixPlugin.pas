@@ -44,6 +44,7 @@ uses
 const
   MAX_PACKET_SIZE = 1 shl 20;
   MAX_VOICE_SOCKETS = 4096;
+  UDP_WORKER_WAIT_MS = 200;
 
   TH32CS_SNAPMODULE = $00000008;
   TH32CS_SNAPMODULE32 = $00000010;
@@ -126,6 +127,7 @@ var
   GUdpRequest: THandle = 0;
   GUdpDone: THandle = 0;
   GUdpWorker: THandle = 0;
+  GUdpPending: Boolean = False; { protected by GUdpFlightLock }
   GUdpReq: TUdpRequest;
   GVoiceSockets: array[0..MAX_VOICE_SOCKETS - 1] of TDroverSocket;
   GVoiceSocketCount: Integer = 0;
@@ -436,11 +438,18 @@ begin
   if GUdpWorker = 0 then
     Exit;
 
-  { The request and completion event are shared.  Keep ownership until this
-    request completes so concurrent voice sockets cannot replace each other's
-    destination or consume each other's completion signal. }
-  EnterCriticalSection(GUdpFlightLock);
+  { Let Phoenix send normally when another caller is waiting on the worker. }
+  if not TryEnterCriticalSection(GUdpFlightLock) then
+    Exit;
   try
+    { If a previous wait expired, keep its slot reserved until the worker
+      finishes. Otherwise its completion could wake the wrong caller. }
+    if GUdpPending then
+    begin
+      if WaitForSingleObject(GUdpDone, 0) <> WAIT_OBJECT_0 then
+        Exit;
+      GUdpPending := False;
+    end;
     EnterCriticalSection(GUdpReqLock);
     try
       GUdpReq.Sock := Sock;
@@ -451,12 +460,13 @@ begin
         Move(ToAddr^, GUdpReq.ToAddr, ToLen);
         GUdpReq.ToLen := ToLen;
       end;
-      ResetEvent(GUdpDone);
-      SetEvent(GUdpRequest);
+      GUdpPending := SetEvent(GUdpRequest);
     finally
       LeaveCriticalSection(GUdpReqLock);
     end;
-    WaitForSingleObject(GUdpDone, 5000);
+    if GUdpPending and
+       (WaitForSingleObject(GUdpDone, UDP_WORKER_WAIT_MS) = WAIT_OBJECT_0) then
+      GUdpPending := False;
   finally
     LeaveCriticalSection(GUdpFlightLock);
   end;

@@ -5,9 +5,9 @@ phoeinx-drover
 هالنسخة تشتغل مع فينكس بس، إذا حولت للديس العادي ما يشتغل التعديل
 
 التحميل
-https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/tag/v1.0.3
+https://github.com/qwiudgpqtw7dqpwduigq/phoeinx-drover/releases/latest
 
-- حمل ملف phoeinx-drover-v1.0.3.zip من Assets
+- حمل ملف phoeinx-drover-v1.0.4.zip من Assets
 - تأكد إن فينكس شغال، بعدها اقفل الديس من الأيقونة اللي جنب الساعة واختر Quit Discord
 - اضغط كلك يمين على الملف واختر استخراج الكل (Extract All)
 - افتح المجلد اللي طلع لك وشغل Install-Integrated.cmd، بعدها افتح الديس من اختصارك المعتاد
